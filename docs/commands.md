@@ -9,7 +9,7 @@ origin-count --version
 
 | Argument | Meaning |
 | --- | --- |
-| `FILE...` | One document per file. `.html` and `.htm` are read as HTML, anything else as text. At most 200 files of 8 MiB each. |
+| `FILE...` | One document per file. `.html` and `.htm` are read as HTML, anything else as text. A text file that opens with a block of properties between `---` lines, as a note clipped from a web page does, is compared without that block, and takes its site from the block's `source` or `url` line. At most 200 files of 8 MiB each. |
 | `--bundle FILE` | A JSON file, or `-` for standard input, holding `{"documents": [...]}`. At most 64 MiB. |
 | `--json` | Print one `origin-scan/1` object. |
 | `--overlap SHARE` | The share of the shorter document's text another must hold to count as a copy, 0.2 to 1.0. The default is 0.5. |

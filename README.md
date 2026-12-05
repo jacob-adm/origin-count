@@ -117,6 +117,10 @@ Saved pages, one file each:
 origin-count a.html b.html c.txt
 ```
 
+Pages saved by other programs can be read as they are: the HTML snapshots a reference manager
+such as Zotero keeps, with their images embedded, and the Markdown notes a web clipper such as
+Obsidian Web Clipper writes.
+
 Documents an agent holds, as one object on standard input:
 
 ```sh

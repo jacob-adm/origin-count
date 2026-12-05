@@ -19,6 +19,8 @@
   another shared suffix would be joined as `same-site`.
 - **A saved page without an address is placed by its canonical link.** A republished copy
   whose canonical link names the original's site is then listed under that site.
+- **Markdown is read as text.** Link and image targets are left out, and so is a block of
+  properties at the very start. Other Markdown marks stay; they hold no words.
 - **Short documents cannot be compared.** A document with fewer than 50 runs of eight words is
   counted as its own origin and reported in `unverified_origins`.
 - **Text of a page is its paragraphs.** Navigation, forms, scripts and footers are left out. A

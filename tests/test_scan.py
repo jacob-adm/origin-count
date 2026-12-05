@@ -115,6 +115,26 @@ class ReadingTest(unittest.TestCase):
     def test_unclosed_tags_in_the_navigation_do_not_swallow_the_article(self):
         self.assertGreater(read(html=data("wire.html"))["words"], 100)
 
+    CLIPPING = ('---\ntitle: "A made-up title"\nsource: "https://www.gazette.example/news/1"\n'
+                'author:\n  - "[[A Writer]]"\ncreated: 2026-01-01\ntags:\n  - "clippings"\n---\n')
+
+    def test_a_clipped_note_is_compared_without_its_properties_and_link_targets(self):
+        body = data("independent.txt")
+        marked = body.replace("the council", "[the council](https://gazette.example/council)", 1)
+        clipped = read(text=self.CLIPPING + "![](https://gazette.example/a.jpg)\n" + marked)
+        plain = read(text=body)
+        self.assertEqual(clipped["runs"], plain["runs"])
+        self.assertEqual((clipped["site"], clipped["words"]), ("gazette.example", plain["words"]))
+
+    def test_a_url_given_by_the_caller_comes_before_a_clipping_s_source(self):
+        self.assertEqual(read(text=self.CLIPPING + "x", url="https://herald.example/1")["site"],
+                         "herald.example")
+
+    def test_properties_are_only_read_at_the_very_start(self):
+        late = read(text="A first line.\n" + self.CLIPPING + data("independent.txt"))
+        self.assertIsNone(late["site"])
+        self.assertGreater(late["words"], read(text=data("independent.txt"))["words"])
+
     def test_a_dateline_counts_only_at_the_start(self):
         late = "word " * 400 + "LARKIN (AP) — said the report."
         self.assertIsNone(read(text=late)["wire"])
