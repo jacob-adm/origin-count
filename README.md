@@ -2,21 +2,21 @@
 
 [![Release](https://img.shields.io/github/v/release/jacob-adm/origin-count?style=flat-square&color=0F6378&label=release)](https://github.com/jacob-adm/origin-count/releases/latest) [![Python](https://img.shields.io/badge/python-3.9%2B-0F6378?style=flat-square&color=0F6378&label=python)](https://github.com/jacob-adm/origin-count/blob/main/pyproject.toml) [![Licence](https://img.shields.io/github/license/jacob-adm/origin-count?style=flat-square&color=0F6378&label=licence)](https://github.com/jacob-adm/origin-count/blob/main/LICENSE)
 
-origin-count counts the independent origins among the articles an agent holds. Copies of one
-report, such as a wire story run by several outlets, count as one origin, and every join is
-listed with the evidence for it.
+An agent that researches a claim often finds one wire report republished on several sites and
+counts each copy as another confirmation. origin-count takes the text or HTML of the pages the
+agent has fetched and reports how many separate sources they come from. Republished copies of
+one report count once, and every match is listed with the evidence for it.
 
 It is made to be called by a coding agent or a script. It does not search and it does not
-fetch. The agent passes the text or HTML it already has, and the scan runs offline. The same
-scan is a command with text output, one JSON object with `--json`, and an MCP tool with
-`origin-count mcp`.
+fetch, so a scan runs offline on what it is given. The same scan is a command with text output,
+one JSON object with `--json`, and an MCP tool with `origin-count mcp`.
 
-The documents are text that somebody else wrote, possibly to mislead the agent reading them.
-No wording from a document is in the result, characters and elements that do not show are
-removed before anything is compared, and every input has a size limit. See
-[Limitations and security](https://github.com/jacob-adm/origin-count/blob/main/docs/limitations-and-security.md).
+Pages from the open web may have been written to mislead the agent that reads them. No wording
+from a page is in the result, so an instruction hidden in a page cannot reach the agent through
+this tool. Characters and elements that do not show are removed before anything is compared,
+and every input has a size limit. See [Limitations and security](https://github.com/jacob-adm/origin-count/blob/main/docs/limitations-and-security.md).
 
-It counts origins. It does not judge whether a report is true, and it does not detect a copy
+It counts sources. It does not judge whether a report is true, and it does not detect a copy
 that was rewritten. See [Other tools](https://github.com/jacob-adm/origin-count/blob/main/docs/other-tools.md) for where it fits.
 
 ## Example output
