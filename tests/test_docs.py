@@ -71,6 +71,7 @@ class DocsTest(unittest.TestCase):
         text = page("docs/commands.md") + page("docs/limitations-and-security.md")
         for phrase in ("most %d " % scanning.MAX_DOCUMENTS,
                        "{:,} characters".format(document.MAX_CHARS),
+                       "{:,} characters in all".format(document.MAX_TOTAL),
                        "{:,} words".format(document.MAX_WORDS),
                        "%d runs of eight words" % document.MIN_RUNS,
                        "%d structured-data blocks" % document.MAX_LD_BLOCKS,

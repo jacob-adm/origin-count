@@ -53,8 +53,8 @@ is accepted. With both `text` and `html`, the text is compared and the HTML is r
 ```
 
 An `id` is 1 to 64 letters, digits or `. _ : -`, starting with a letter or digit, and is the
-only string of the caller's that comes back. A `text` or `html` value may hold 2,000,000
-characters; the first 20,000 words of a document are compared and `truncated` says when there
+only string of the caller's that comes back. A `text` or `html` value may hold 8,000,000
+characters, enough for a saved page with its images embedded, and one scan 64,000,000 characters in all; the first 20,000 words of a document are compared and `truncated` says when there
 were more.
 
 ## The result

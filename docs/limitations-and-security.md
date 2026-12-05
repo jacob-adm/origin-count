@@ -93,7 +93,7 @@ https, an IP address, or a single-label host.
 code, and its only file access is reading the files named on the command line. A test checks
 the imports of every module against a fixed list.
 
-**Input is bounded.** At most 200 documents, 2,000,000 characters per field, 20,000 words
+**Input is bounded.** At most 200 documents, 8,000,000 characters per field and 64,000,000 characters in all, 20,000 words
 compared per document, 20 structured-data blocks per page read to a depth of 6. Broken HTML and
 broken or deeply nested JSON are read as far as they go, without an error.
 

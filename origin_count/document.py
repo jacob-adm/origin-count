@@ -14,7 +14,8 @@ import unicodedata
 import urllib.parse
 from html.parser import HTMLParser
 
-MAX_CHARS = 2000000        # per text or html field
+MAX_CHARS = 8000000        # per text or html field; a saved page with its images inside runs to millions
+MAX_TOTAL = 64000000       # characters in one scan
 MAX_WORDS = 20000          # words of body compared per document
 MIN_RUNS = 50              # fewer eight-word runs than this is too short to compare
 RUN = 8

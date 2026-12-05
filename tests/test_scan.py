@@ -4,7 +4,7 @@
 import unittest
 
 from fixtures import FILES, data, html
-from origin_count.document import MAX_CHARS, read, site
+from origin_count.document import MAX_CHARS, MAX_TOTAL, read, site
 from origin_count.scan import MAX_DOCUMENTS, scan
 
 
@@ -99,6 +99,14 @@ class OriginsTest(unittest.TestCase):
 
 class ReadingTest(unittest.TestCase):
 
+    def test_a_saved_page_with_its_images_inside_is_read(self):
+        # Reference managers save a page as one file with every image embedded as text.
+        image = '<img src="data:image/png;base64,%s">' % ("A" * 3000000)
+        page = data("copy-unlabelled.html").replace("<article>", "<article>" + image)
+        self.assertGreater(len(page), 3000000)
+        result = scan([html("wire.html"), {"html": page}])
+        self.assertEqual((result["errors"], result["independent_origins"]), ([], 1))
+
     def test_page_furniture_is_not_part_of_the_body(self):
         # Every test page has the same navigation and footer; they must not look like shared text.
         result = scan([html("independent.html"), html("unrelated.html")])
@@ -146,7 +154,9 @@ class InputTest(unittest.TestCase):
                 ([{"url": "https://a.example"}], "document 0: text or html is required"),
                 ([{"text": 5}], "document 0: text must be a string"),
                 ([{"text": "x" * (MAX_CHARS + 1)}],
-                 "document 0: text is longer than 2000000 characters"),
+                 "document 0: text is longer than 8000000 characters"),
+                ([{"text": "x" * MAX_CHARS}] * (MAX_TOTAL // MAX_CHARS) + [{"text": "x"}],
+                 "documents: more than 64000000 characters in all"),
                 ([{"text": "x", "id": "a b"}], "document 0: id must be 1 to 64 letters, digits or . _ : -"),
                 ([{"text": "x", "id": "a"}, {"text": "y", "id": "a"}], "document 1: id is used twice")):
             with self.subTest(message=message):

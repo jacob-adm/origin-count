@@ -12,7 +12,7 @@ names of host-name shape, and the caller's own ids, which must be plain tokens.
 import re
 
 from . import __version__
-from .document import MAX_CHARS, read
+from .document import MAX_CHARS, MAX_TOTAL, read
 
 FORMAT = "origin-scan/1"
 MAX_DOCUMENTS = 200
@@ -30,7 +30,7 @@ def check(documents):
         raise InputError("documents: a non-empty list is required")
     if len(documents) > MAX_DOCUMENTS:
         raise InputError("documents: at most %d are scanned at once" % MAX_DOCUMENTS)
-    checked, seen = [], set()
+    checked, seen, total = [], set(), 0
     for position, item in enumerate(documents):
         where = "document %d" % position
         if not isinstance(item, dict):
@@ -43,6 +43,9 @@ def check(documents):
                 raise InputError("%s: %s must be a string" % (where, key))
             if value is not None and len(value) > MAX_CHARS:
                 raise InputError("%s: %s is longer than %d characters" % (where, key, MAX_CHARS))
+            total += len(value or "")
+        if total > MAX_TOTAL:
+            raise InputError("documents: more than %d characters in all" % MAX_TOTAL)
         if item.get("text") is None and item.get("html") is None:
             raise InputError("%s: text or html is required" % where)
         ident = item.get("id")
