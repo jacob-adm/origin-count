@@ -40,7 +40,9 @@ With `--json` the object is printed in all three cases, and its `exit` field is 
 
 ## A bundle
 
-Each document is an object with `text` or `html`, and optionally `url` and `id`. No other key
+Each document is an object with `text` or `html`, and optionally `url` and `id`. A page given
+without a `url`, as every file on the command line is, takes its site from its own canonical
+link when it has one. No other key
 is accepted. With both `text` and `html`, the text is compared and the HTML is read for labels.
 
 ```json

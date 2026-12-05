@@ -61,6 +61,15 @@ class OriginsTest(unittest.TestCase):
                          [{"type": "canonical", "documents": [1, 0], "site": "wire.example"}])
         self.assertEqual(result["documents"][1]["canonical_site"], "wire.example")
 
+    def test_without_a_url_the_canonical_address_is_the_page_s_site(self):
+        result = scan([html("copy-labelled.html"),
+                       {"html": data("unrelated.html").replace(
+                           "</head>", '<link rel="canonical" href="https://wire.example/b"></head>')}])
+        self.assertEqual([(d["site"], d["canonical_site"]) for d in result["documents"]],
+                         [("wire.example", None), ("wire.example", None)])
+        self.assertEqual(result["origins"][0]["evidence"],
+                         [{"type": "same-site", "documents": [0, 1], "site": "wire.example"}])
+
     def test_a_canonical_link_to_the_page_s_own_site_is_no_evidence(self):
         result = scan([html("copy-labelled.html", url="https://wire.example/y")])
         self.assertIsNone(result["documents"][0]["canonical_site"])
