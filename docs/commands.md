@@ -17,6 +17,17 @@ origin-count --version
 | `--version` | Print the version. |
 | `--help` | Print the usage. |
 
+## The MCP tool
+
+`origin-count mcp` serves one tool, `count_origins`, over standard input and output (JSON-RPC
+2.0, one message per line). Its arguments are `documents`, the same list as in a bundle, and
+optionally `overlap`. Its result is the same `origin-scan/1` object as `--json` prints, as
+`structuredContent` and as text, and `isError` is true when `exit` is 2.
+
+```json
+{"mcpServers": {"origin-count": {"command": "origin-count", "args": ["mcp"]}}}
+```
+
 ## Exit status
 
 | Status | Meaning |

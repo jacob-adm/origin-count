@@ -69,8 +69,8 @@ class CommandTest(unittest.TestCase):
             for argv, message in (
                     (["--bundle", bad], "bundle: not a JSON document"),
                     (["--bundle", os.path.join(folder, "missing.json")],
-                     "bundle: cannot read input No such file or directory"),
-                    ([path("wire.html"), folder], "document 1: cannot read input Is a directory")):
+                     "bundle: cannot be read"),
+                    ([path("wire.html"), folder], "document 1: cannot be read")):
                 with self.subTest(message=message):
                     status, out, _ = run("--json", *argv)
                     result = json.loads(out)
