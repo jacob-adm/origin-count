@@ -26,14 +26,38 @@
 
 ## One measurement
 
-On 2026-12-05 the text comparison was run once on 41 readable pages from 30 news sites, found
-through a news search and grouped into 18 current stories. Of 787 pairs of pages from different
-sites, 5 shared half or more of their text. Going by headlines and labels, 4 of the 5 were two
-wire reports carried by several sites, 3 of them pairs in which at least one page had no wire
-label, and the fifth was two sites' articles on one event without any label. Of the other 782
-pairs, 779 shared under 5 percent and 3 shared 6, 13 and 36 percent. The pages were not read by
-hand, so no pair is confirmed as a copy or as independent.
-This is one small sample, not an error rate.
+On 2026-12-05 the text comparison was run once on 130 readable pages from 85 news sites, found
+through a news search on that day's stories. That gave 8,102 pairs of pages from different
+sites.
+
+| Shared text | Pairs |
+| --- | --- |
+| Half or more (joined) | 14 |
+| 20 to 50 percent | 3 |
+| 5 to 20 percent | 37 |
+| Under 5 percent | 8,048 |
+
+The opening paragraphs of the 14 joined pairs were read by hand.
+
+- 13 were the same report on two sites. The reports came from wire services and from
+  broadcasters whose stories other sites carry.
+- 1 was two different articles on one event that share long passages. It sat just above the
+  bar, at 54 percent.
+- In 7 of the 14 neither page carried a wire label, and in 5 only one did. Labels alone would
+  have joined 2.
+- 9 of the 14 had headlines alike enough (word overlap of 0.55 or more) to be matched by
+  headline. Another 40 pairs had headlines that alike and shared under 5 percent of their text.
+- One joined pair held zero-width characters inside words on one side.
+
+What it missed, among the pairs read:
+
+- Two pages on one story that both named the same wire service shared no text. They are joined
+  by `same-wire`, not by text.
+- Two pairs built on one press release shared 26 and 33 percent, under the bar. One was a
+  rewrite and one a short excerpt.
+
+The pairs under the bar were not read, apart from those two, so this run says how often a join
+was a copy and does not say how many copies were missed. It is one day's sample.
 
 ## Security
 
