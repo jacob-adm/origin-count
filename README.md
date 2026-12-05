@@ -1,143 +1,145 @@
 # origin-count
 
+[![Release](https://img.shields.io/github/v/release/jacob-adm/origin-count?style=flat-square&color=0F6378&label=release)](https://github.com/jacob-adm/origin-count/releases/latest) [![Python](https://img.shields.io/badge/python-3.9%2B-0F6378?style=flat-square&color=0F6378&label=python)](https://github.com/jacob-adm/origin-count/blob/main/pyproject.toml) [![Licence](https://img.shields.io/github/license/jacob-adm/origin-count?style=flat-square&color=0F6378&label=licence)](https://github.com/jacob-adm/origin-count/blob/main/LICENSE)
+
 origin-count counts the independent origins among the articles an agent holds. Copies of one
 report, such as a wire story run by several outlets, count as one origin, and every join is
-listed with the evidence for it. It runs offline on the text or HTML it is given.
+listed with the evidence for it.
 
-An agent that finds five articles saying the same thing may be looking at one report printed
-five times. origin-count tells it which.
+It is made to be called by a coding agent or a script. It does not search and it does not
+fetch. The agent passes the text or HTML it already has, and the scan runs offline. The same
+scan is a command with text output, one JSON object with `--json`, and an MCP tool with
+`origin-count mcp`.
 
-## Install
+The documents are text that somebody else wrote, possibly to mislead the agent reading them.
+No wording from a document is in the result, characters and elements that do not show are
+removed before anything is compared, and every input has a size limit. See
+[Limitations and security](https://github.com/jacob-adm/origin-count/blob/main/docs/limitations-and-security.md).
 
-Python 3.9 or later, no other packages.
+It counts origins. It does not judge whether a report is true, and it does not detect a copy
+that was rewritten. See [Other tools](https://github.com/jacob-adm/origin-count/blob/main/docs/other-tools.md) for where it fits.
 
-```sh
-pipx install git+https://github.com/jacob-adm/origin-count
-```
+## Example output
 
-From a checkout, `python3 -m origin_count` runs it without installing.
+Five made-up articles (the data the tests use; no outlet, person or place in them exists): a
+wire report, two copies of it, another outlet's own report of the same event, and an unrelated
+story.
 
-## Use
+<p align="center"><img src="https://raw.githubusercontent.com/jacob-adm/origin-count/main/docs/screenshots/origin-count.svg" alt="origin-count finding three origins among five documents"></p>
 
-Give it one file per document. Each line is an origin: its number, the documents in it by
-position, the wire service its pages name, and the kinds of evidence that joined them.
+Two of them with `--json` (first lines of the result):
 
-```console
-$ origin-count tests/data/wire.html \
-    tests/data/copy-labelled.html \
-    tests/data/copy-unlabelled.html \
-    tests/data/independent.html \
-    tests/data/unrelated.html
+<p align="center"><img src="https://raw.githubusercontent.com/jacob-adm/origin-count/main/docs/screenshots/origin-count-json.svg" alt="origin-count --json output"></p>
+
+As text:
+
+```text
 1	0,1,2	AP	shared-text,same-wire
 2	3	-	-
 3	4	-	-
 ```
 
-Five documents, three origins. The first three are one wire report; the fourth is another
-outlet's own report of the same event and stands alone. The exit status is 1 because documents
-share an origin, 0 when every document stands alone, and 2 on an error.
+Each line is `origin TAB documents TAB wire TAB evidence`. Documents are named by their
+position in the input, starting at 0, and a field with nothing to say is `-`. With `--json` the
+same scan is one `origin-scan/1` object; [Commands](https://github.com/jacob-adm/origin-count/blob/main/docs/commands.md) shows it in full.
 
-`--json` prints one `origin-scan/1` object with each join's evidence:
+## Requirements
 
-```console
-$ origin-count --json tests/data/wire.html tests/data/copy-unlabelled.html
-{
-  "format": "origin-scan/1",
-  "tool": {
-    "name": "origin-count",
-    "version": "0.1.0"
-  },
-  "exit": 1,
-  "document_count": 2,
-  "independent_origins": 1,
-  "unverified_origins": 0,
-  "origins": [
-    {
-      "origin": 1,
-      "documents": [
-        0,
-        1
-      ],
-      "wire": "AP",
-      "evidence": [
-        {
-          "type": "shared-text",
-          "documents": [
-            0,
-            1
-          ],
-          "overlap": 0.9
-        }
-      ]
-    }
-  ],
-  "documents": [
-    {
-      "index": 0,
-      "id": null,
-      "site": null,
-      "words": 170,
-      "comparable": true,
-      "truncated": false,
-      "wire": "AP",
-      "wire_evidence": "dateline",
-      "canonical_site": null,
-      "hidden_characters": 0,
-      "hidden_elements": 0
-    },
-    {
-      "index": 1,
-      "id": null,
-      "site": null,
-      "words": 156,
-      "comparable": true,
-      "truncated": false,
-      "wire": null,
-      "wire_evidence": null,
-      "canonical_site": null,
-      "hidden_characters": 0,
-      "hidden_elements": 0
-    }
-  ],
-  "errors": []
-}
+- Python 3.9 or later, standard library only.
+- No network access and no key.
+
+## Install
+
+From GitHub:
+
+```
+pip install git+https://github.com/jacob-adm/origin-count
 ```
 
-An agent passes documents it already holds as a bundle, `origin-count --bundle FILE`, or calls
-the MCP tool `count_origins` served by `origin-count mcp`. See [Commands](docs/commands.md) and
-[For agents](docs/AGENTS.md).
+From a clone:
 
-## What counts as one origin
+```
+git clone https://github.com/jacob-adm/origin-count
+cd origin-count
+pip install .
+```
 
-| Evidence | Meaning |
-| --- | --- |
-| `shared-text` | Half or more of the shorter document's text, in runs of eight words, is in the other. |
-| `same-wire` | Both pages name the same wire service in a dateline or in their structured data. |
-| `canonical` | One page names the other's site as its canonical address. |
-| `same-site` | Both documents come from one site. |
+Either way pip installs `origin-count` as a console script. Check the install:
 
-Nothing else joins documents. A rewritten copy that shares no long run of words is not
-detected, and the count says nothing about whether a report is true. See
-[Limitations and security](docs/limitations-and-security.md).
+```sh
+origin-count --version
+```
 
-## Security
+```text
+origin-count 0.1.0
+```
 
-The documents are text that somebody else wrote, possibly to mislead the agent reading them.
+Without installing, it also runs from a clone as `python3 -m origin_count`.
 
-- No wording from a document reaches the output. The result holds numbers, fixed words, wire
-  codes, site names of host-name shape and the caller's own ids.
-- Zero-width characters, direction marks and look-alike letter forms are normalized before
-  anything is compared, and counted per document.
-- Text in elements a browser would not show is left out, and counted per document.
-- It uses no network, writes no file and runs no program. Every input has a size limit.
+## How it works
+
+1. **Read each document.** From HTML it takes the paragraphs, the canonical link and the
+   structured data, and leaves out navigation, forms, scripts and elements a browser would not
+   show. Text is taken as given.
+2. **Normalize.** Text is put in Unicode compatibility form and case-folded, and characters
+   that do not show are removed and counted.
+3. **Compare.** The body becomes a set of hashes of eight-word runs. Two documents share text
+   when half or more of the shorter one's runs are in the other.
+4. **Join on evidence.** Documents become one origin on any of four kinds of evidence, and
+   every join is listed.
+
+   | Evidence | Meaning |
+   | --- | --- |
+   | `shared-text` | Half or more of the shorter document's text is in the other. |
+   | `same-wire` | Both pages name the same wire service in a dateline or in their structured data. |
+   | `canonical` | One page names the other's site as its canonical address. |
+   | `same-site` | Both documents come from one site. |
+
+5. **Read the result.** The command exits 0 when every document stands alone, 1 when documents
+   share an origin and 2 on an error. With `--json` the object is printed in all three cases.
+
+## Commands
+
+```
+origin-count [--json] [--overlap SHARE] FILE...          count the origins among files, one document each
+origin-count [--json] [--overlap SHARE] --bundle FILE    the same for a JSON bundle of documents (- for standard input)
+origin-count mcp                                         serve the same scan as an MCP tool over stdio
+```
+
+See [Commands](https://github.com/jacob-adm/origin-count/blob/main/docs/commands.md) for the arguments, both outputs, the result format, the MCP
+tool and the exit status.
+
+## Quick start
+
+Saved pages, one file each:
+
+```sh
+origin-count a.html b.html c.txt
+```
+
+Documents an agent holds, as one object on standard input:
+
+```sh
+origin-count --json --bundle - < documents.json
+```
+
+As an MCP server, in the configuration of an agent that starts servers over stdio:
+
+```json
+{"mcpServers": {"origin-count": {"command": "origin-count", "args": ["mcp"]}}}
+```
 
 ## Documentation
 
-- [Commands](docs/commands.md)
-- [For agents](docs/AGENTS.md)
-- [Limitations and security](docs/limitations-and-security.md)
-- [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md)
+- [For coding agents](https://github.com/jacob-adm/origin-count/blob/main/docs/AGENTS.md): when an agent calls it, how it reads the result and what the result does not say.
+- [Commands](https://github.com/jacob-adm/origin-count/blob/main/docs/commands.md): arguments, options, both outputs, the `origin-scan/1` format, the
+  MCP tool, exit status and errors.
+- [Limitations and security](https://github.com/jacob-adm/origin-count/blob/main/docs/limitations-and-security.md): what a scan cannot see, how it treats
+  hostile documents, and one measurement on live pages.
+- [Other tools](https://github.com/jacob-adm/origin-count/blob/main/docs/other-tools.md): corroborate-mcp, and where each of the two fits.
+- [Contributing](https://github.com/jacob-adm/origin-count/blob/main/CONTRIBUTING.md): running the tests and contributing a change.
+- [Reporting a vulnerability](https://github.com/jacob-adm/origin-count/blob/main/SECURITY.md)
 
-## Licence
+## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache License 2.0; see [LICENSE](https://github.com/jacob-adm/origin-count/blob/main/LICENSE).
