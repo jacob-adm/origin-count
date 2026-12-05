@@ -4,7 +4,7 @@
 import unittest
 
 from fixtures import FILES, data, html
-from origin_count.document import MAX_CHARS, read, site
+from origin_count.document import MAX_CHARS, MAX_TOTAL, read, site
 from origin_count.scan import MAX_DOCUMENTS, scan
 
 
@@ -99,6 +99,14 @@ class OriginsTest(unittest.TestCase):
 
 class ReadingTest(unittest.TestCase):
 
+    def test_a_saved_page_with_its_images_inside_is_read(self):
+        # Reference managers save a page as one file with every image embedded as text.
+        image = '<img src="data:image/png;base64,%s">' % ("A" * 3000000)
+        page = data("copy-unlabelled.html").replace("<article>", "<article>" + image)
+        self.assertGreater(len(page), 3000000)
+        result = scan([html("wire.html"), {"html": page}])
+        self.assertEqual((result["errors"], result["independent_origins"]), ([], 1))
+
     def test_page_furniture_is_not_part_of_the_body(self):
         # Every test page has the same navigation and footer; they must not look like shared text.
         result = scan([html("independent.html"), html("unrelated.html")])
@@ -106,6 +114,26 @@ class ReadingTest(unittest.TestCase):
 
     def test_unclosed_tags_in_the_navigation_do_not_swallow_the_article(self):
         self.assertGreater(read(html=data("wire.html"))["words"], 100)
+
+    CLIPPING = ('---\ntitle: "A made-up title"\nsource: "https://www.gazette.example/news/1"\n'
+                'author:\n  - "[[A Writer]]"\ncreated: 2026-01-01\ntags:\n  - "clippings"\n---\n')
+
+    def test_a_clipped_note_is_compared_without_its_properties_and_link_targets(self):
+        body = data("independent.txt")
+        marked = body.replace("the council", "[the council](https://gazette.example/council)", 1)
+        clipped = read(text=self.CLIPPING + "![](https://gazette.example/a.jpg)\n" + marked)
+        plain = read(text=body)
+        self.assertEqual(clipped["runs"], plain["runs"])
+        self.assertEqual((clipped["site"], clipped["words"]), ("gazette.example", plain["words"]))
+
+    def test_a_url_given_by_the_caller_comes_before_a_clipping_s_source(self):
+        self.assertEqual(read(text=self.CLIPPING + "x", url="https://herald.example/1")["site"],
+                         "herald.example")
+
+    def test_properties_are_only_read_at_the_very_start(self):
+        late = read(text="A first line.\n" + self.CLIPPING + data("independent.txt"))
+        self.assertIsNone(late["site"])
+        self.assertGreater(late["words"], read(text=data("independent.txt"))["words"])
 
     def test_a_dateline_counts_only_at_the_start(self):
         late = "word " * 400 + "LARKIN (AP) — said the report."
@@ -146,7 +174,9 @@ class InputTest(unittest.TestCase):
                 ([{"url": "https://a.example"}], "document 0: text or html is required"),
                 ([{"text": 5}], "document 0: text must be a string"),
                 ([{"text": "x" * (MAX_CHARS + 1)}],
-                 "document 0: text is longer than 2000000 characters"),
+                 "document 0: text is longer than 8000000 characters"),
+                ([{"text": "x" * MAX_CHARS}] * (MAX_TOTAL // MAX_CHARS) + [{"text": "x"}],
+                 "documents: more than 64000000 characters in all"),
                 ([{"text": "x", "id": "a b"}], "document 0: id must be 1 to 64 letters, digits or . _ : -"),
                 ([{"text": "x", "id": "a"}, {"text": "y", "id": "a"}], "document 1: id is used twice")):
             with self.subTest(message=message):

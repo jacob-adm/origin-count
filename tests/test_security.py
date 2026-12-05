@@ -5,6 +5,7 @@ import ast
 import json
 import os
 import re
+import time
 import unittest
 
 from fixtures import ROOT, data, html, strings
@@ -124,6 +125,13 @@ class LimitsTest(unittest.TestCase):
     def test_only_the_first_words_of_a_very_long_document_are_compared(self):
         fact = read(text="word%d " * 1 % 1 + " ".join("w%d" % n for n in range(MAX_WORDS + 50)))
         self.assertEqual((fact["words"], fact["truncated"]), (MAX_WORDS, True))
+
+    def test_brackets_without_end_do_not_slow_the_reading(self):
+        for text in ("[" * 8000000, "](" * 4000000, "---\n" + "a: b\n" * 400000,
+                     ("](" + "a" * 1999) * 3900, "[x](" * 2000000):
+            started = time.time()
+            self.assertEqual(scan([{"text": text}])["exit"], 0)
+            self.assertLess(time.time() - started, 10)
 
     def test_a_full_load_of_long_documents_finishes(self):
         long = " ".join("w%d" % (n % 5000) for n in range(MAX_WORDS))

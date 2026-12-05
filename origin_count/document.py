@@ -14,7 +14,8 @@ import unicodedata
 import urllib.parse
 from html.parser import HTMLParser
 
-MAX_CHARS = 2000000        # per text or html field
+MAX_CHARS = 8000000        # per text or html field; a saved page with its images inside runs to millions
+MAX_TOTAL = 64000000       # characters in one scan
 MAX_WORDS = 20000          # words of body compared per document
 MIN_RUNS = 50              # fewer eight-word runs than this is too short to compare
 RUN = 8
@@ -31,6 +32,12 @@ _DATELINE = re.compile(r"\((AP|Reuters|AFP|UPI)\)\s*[—–-]")
 _HOST = re.compile(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+\Z")
 _UNCLEAR = re.compile(r"[\s\\@\x00-\x1f\x7f]")
 _WORD = re.compile(r"[^\W_]+")
+# A note clipped from a web page: a block of properties between --- lines, then Markdown.
+_PROPERTIES = re.compile(r"\A---[ \t]*\r?\n(.{0,8000}?)\r?\n---[ \t]*(?:\r?\n|\Z)", re.S)
+_SOURCE = re.compile(r"^(?:source|url):[ \t]*[\"']?(https?://[^\s\"']{1,2000})", re.M)
+# The target of a Markdown link or image. It starts at "](" and cannot run past a bracket, so
+# no input makes the search slow.
+_TARGET = re.compile(r"\]\([^()\[\]\s]{0,2000}\)")
 _HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?![.\d])")
 _SECOND_LEVEL = ("co", "com", "org", "net", "gov", "ac", "edu")
 _CREDIT_KEYS = ("author", "creditText", "sourceOrganization", "publisher", "copyrightHolder")
@@ -205,6 +212,13 @@ def read(text=None, html=None, url=None):
             body = text
     else:
         body = text
+        properties = _PROPERTIES.match(body)
+        if properties:
+            # The properties are the clipping tool's words, not the article's.
+            source = _SOURCE.search(properties.group(1))
+            url = url or (source.group(1) if source else None)
+            body = body[properties.end():]
+        body = _TARGET.sub("] ", body)
     body, hidden = visible(body)
     dateline = _DATELINE.search(body[:LEAD])
     words = _WORD.findall(body.casefold())

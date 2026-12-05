@@ -19,6 +19,8 @@
   another shared suffix would be joined as `same-site`.
 - **A saved page without an address is placed by its canonical link.** A republished copy
   whose canonical link names the original's site is then listed under that site.
+- **Markdown is read as text.** Link and image targets are left out, and so is a block of
+  properties at the very start. Other Markdown marks stay; they hold no words.
 - **Short documents cannot be compared.** A document with fewer than 50 runs of eight words is
   counted as its own origin and reported in `unverified_origins`.
 - **Text of a page is its paragraphs.** Navigation, forms, scripts and footers are left out. A
@@ -93,7 +95,7 @@ https, an IP address, or a single-label host.
 code, and its only file access is reading the files named on the command line. A test checks
 the imports of every module against a fixed list.
 
-**Input is bounded.** At most 200 documents, 2,000,000 characters per field, 20,000 words
+**Input is bounded.** At most 200 documents, 8,000,000 characters per field and 64,000,000 characters in all, 20,000 words
 compared per document, 20 structured-data blocks per page read to a depth of 6. Broken HTML and
 broken or deeply nested JSON are read as far as they go, without an error.
 
