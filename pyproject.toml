@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "origin-count"
+version = "0.1.0"
+description = "Counts the independent origins among the articles an agent holds, so copies of one report are not counted as separate confirmations."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = []
+keywords = ["news", "sources", "provenance", "mcp", "ai-agents", "cli"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Text Processing",
+]
+
+[project.urls]
+Homepage = "https://github.com/jacob-adm/origin-count"
+Documentation = "https://github.com/jacob-adm/origin-count/tree/main/docs"
+Source = "https://github.com/jacob-adm/origin-count"
+Issues = "https://github.com/jacob-adm/origin-count/issues"
+
+[project.scripts]
+origin-count = "origin_count.cli:run"
+
+[tool.setuptools]
+packages = ["origin_count"]
