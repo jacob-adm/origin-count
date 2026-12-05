@@ -55,8 +55,8 @@ def _read(path, limit, stdin):
         else:
             with open(path, "rb") as handle:
                 data = handle.read(limit + 1)
-    except OSError as exc:
-        return None, "cannot read input %s" % (exc.strerror or "file")
+    except OSError:
+        return None, "cannot be read"     # the same words on every system
     if len(data) > limit:
         return None, "input is larger than %d bytes" % limit
     return data.decode("utf-8", "replace"), None
