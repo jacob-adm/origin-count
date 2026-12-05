@@ -215,6 +215,9 @@ def read(text=None, html=None, url=None):
         run = " ".join(words[start:start + RUN]).encode("utf-8")
         runs.add(hashlib.blake2b(run, digest_size=8).digest())
     own = site(url)
+    if own is None and canonical:
+        # A saved page with no address still says where it lives.
+        own, canonical = canonical, None
     return {
         "site": own,
         "runs": runs,
