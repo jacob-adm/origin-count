@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "origin-count"
-version = "0.1.0"
+version = "0.1.1"
 description = "Tells an agent how many separate sources are behind a set of news pages, so republished copies of one report are not counted as separate confirmations."
 readme = "README.md"
 requires-python = ">=3.9"
