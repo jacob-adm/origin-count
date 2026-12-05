@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "origin-count"
 version = "0.1.0"
-description = "Counts the independent origins among the articles an agent holds, so copies of one report are not counted as separate confirmations."
+description = "Tells an agent how many separate sources are behind a set of news pages, so republished copies of one report are not counted as separate confirmations."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "Apache-2.0"
