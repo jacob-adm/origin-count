@@ -39,7 +39,7 @@ def parser():
     p.add_argument("--bundle", metavar="FILE",
                    help="a JSON file, or - for standard input, holding "
                         '{"documents": [{"id", "url", "text", "html"}, ...]}')
-    p.add_argument("--json", action="store_true", help="print one origin-scan/1 object")
+    p.add_argument("--json", action="store_true", help="print one origin-scan/2 object")
     p.add_argument("--overlap", metavar="SHARE", type=_share, default=0.5,
                    help="share of the shorter document's text another must hold to count as "
                         "a copy (default 0.5)")
