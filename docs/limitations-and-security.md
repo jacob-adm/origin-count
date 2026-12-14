@@ -18,7 +18,7 @@
   second levels such as `co.uk`. There is no public-suffix list, so two unrelated sites under
   another shared suffix would be joined as `same-site`.
 - **A saved page without an address is placed by its canonical link.** A republished copy
-  whose canonical link names the original's site is then listed under that site.
+  whose canonical link names the original's site is then given that site's number.
 - **Markdown is read as text.** Link and image targets are left out, and so is a block of
   properties at the very start. Other Markdown marks stay; they hold no words.
 - **Short documents cannot be compared.** A document with fewer than 50 runs of eight words is
@@ -70,10 +70,16 @@ written to mislead the agent or the tool.
 
 **Nothing a document says is in the result.** Body text is reduced to hashes of eight-word
 runs and compared; the hashes are not output. A wire label becomes one of four fixed codes. A
-site is kept only if it has the shape of a host name (letters, digits, hyphens and dots). Error
-messages name a document by position and never quote it, and a file name is never repeated.
-The only caller string that comes back is an `id`, limited to 64 plain characters. An
-instruction planted in an article therefore has no path to the agent through this tool.
+host name is chosen by whoever runs the site, so it is treated as the page's text, whether it
+comes from the page's canonical link, from a clipped note's properties or from the `url` passed
+with the page. It is kept only if it has the shape of a host name, compared, and reported as a
+site number, never as the name. The strings in a result are fixed words, the four wire codes,
+the version of the tool and the caller's `id`s, each limited to 64 plain characters. The
+numbers in it, such as word counts, depend on the pages but hold no words. Error messages name
+a document by position and never quote it, and a file name is never repeated. An instruction planted in an
+article, or in the name of the site it is on, therefore has no path to the agent through this
+tool. A test puts a word of its own in every part of a page the scan reads, and in the parts it
+skips, and checks that none of them comes back from the command, `--json` or the MCP tool.
 
 **Disguised copies are compared as plain text.** Before comparison, text is put in Unicode
 compatibility form (NFKC) and case-folded, and format characters (zero-width spaces and

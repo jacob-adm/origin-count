@@ -1,20 +1,21 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Group documents into origins and write an origin-scan/1 result.
+"""Group documents into origins and write an origin-scan/2 result.
 
 Two documents have one origin when there is evidence for it: they share most of their body
 text, they carry the same wire label, one names the other's site as its canonical address, or
 they come from the same site. Every join is listed with its evidence. Nothing is inferred
 beyond that, and nothing here reads a network or a file.
 
-The result holds no wording from any document. Its strings are fixed words, wire codes, site
-names of host-name shape, and the caller's own ids, which must be plain tokens.
+The result holds no wording from any document. Its strings are fixed words, wire codes from a
+fixed list, and the caller's own ids, which must be plain tokens. A host name is chosen by
+whoever runs the site, so no host is output: each site is a number, 1 for the first one met.
 """
 import re
 
 from . import __version__
 from .document import MAX_CHARS, MAX_TOTAL, read
 
-FORMAT = "origin-scan/1"
+FORMAT = "origin-scan/2"
 MAX_DOCUMENTS = 200
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}\Z")
 _KEYS = frozenset(("id", "url", "text", "html"))
@@ -65,7 +66,7 @@ def _overlap(a, b):
 
 
 def scan(documents, overlap=0.5):
-    """One origin-scan/1 object for DOCUMENTS (a list of objects with text or html).
+    """One origin-scan/2 object for DOCUMENTS (a list of objects with text or html).
 
     exit is 1 when any two documents share an origin, 0 when every document stands alone, and
     2 when the documents cannot be scanned.
@@ -76,6 +77,10 @@ def scan(documents, overlap=0.5):
         return _result([], [], [{"message": str(exc)}])
     facts = [read(text, html, url) for _, url, text, html in checked]
     count = len(facts)
+    sites = {None: None}    # host name -> its number in this scan; no site stays None
+    for fact in facts:
+        for host in (fact["site"], fact["canonical"]):
+            sites.setdefault(host, len(sites))
     parent = list(range(count))
 
     def find(i):
@@ -99,13 +104,13 @@ def scan(documents, overlap=0.5):
                     join(i, j, {"type": "shared-text", "documents": [i, j],
                                 "overlap": round(shared, 2)})
             if a["site"] and a["site"] == b["site"]:
-                join(i, j, {"type": "same-site", "documents": [i, j], "site": a["site"]})
+                join(i, j, {"type": "same-site", "documents": [i, j], "site": sites[a["site"]]})
             if a["wire"] and a["wire"] == b["wire"]:
                 join(i, j, {"type": "same-wire", "documents": [i, j], "wire": a["wire"]})
             for x, y in ((i, j), (j, i)):
                 target = facts[x]["canonical"]
                 if target and target in (facts[y]["site"], facts[y]["canonical"]):
-                    join(i, j, {"type": "canonical", "documents": [x, y], "site": target})
+                    join(i, j, {"type": "canonical", "documents": [x, y], "site": sites[target]})
                     break
 
     groups = {}
@@ -126,13 +131,13 @@ def scan(documents, overlap=0.5):
         listed.append({
             "index": i,
             "id": ident,
-            "site": fact["site"],
+            "site": sites[fact["site"]],
             "words": fact["words"],
             "comparable": fact["comparable"],
             "truncated": fact["truncated"],
             "wire": fact["wire"],
             "wire_evidence": fact["wire_evidence"],
-            "canonical_site": fact["canonical"],
+            "canonical_site": sites[fact["canonical"]],
             "hidden_characters": fact["hidden_characters"],
             "hidden_elements": fact["hidden_elements"],
         })

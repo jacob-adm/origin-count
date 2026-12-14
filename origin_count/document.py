@@ -3,9 +3,10 @@
 
 A document is text or HTML that somebody else wrote, and it may have been written to mislead
 whoever reads it. Nothing of its wording is kept: the body becomes a set of hashes of eight-word
-runs, a wire label becomes one of four fixed codes, and a host name is kept only if it has the
-shape of a host name. Characters that do not show on screen are removed before anything is
-compared, and counted, so text hidden between letters cannot make a copy look different.
+runs, a wire label becomes one of four fixed codes, and a host name is kept, to be compared and
+never output, only if it has the shape of a host name. Characters that do not show on screen
+are removed before anything is compared, and counted, so text hidden between letters cannot
+make a copy look different.
 """
 import hashlib
 import json

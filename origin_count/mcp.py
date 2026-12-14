@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """MCP server with one tool, count_origins, over stdio (JSON-RPC 2.0, one message per line).
 
-The tool returns the same origin-scan/1 object as `origin-count --json`, unchanged. The
+The tool returns the same origin-scan/2 object as `origin-count --json`, unchanged. The
 documents an agent passes in are untrusted text; none of their wording comes back.
 """
 import json
@@ -17,8 +17,9 @@ TOOL = {
         "Count the independent origins among articles you already hold. Pass each article's "
         "text or HTML (and its URL if you have it); copies of one report, such as a wire story "
         "run by several outlets, come back as one origin with the evidence for each join: "
-        "shared-text, same-wire, canonical or same-site. Runs offline. exit is 0 when every "
-        "document stands alone, 1 when documents share an origin, 2 when the input cannot be "
+        "shared-text, same-wire, canonical or same-site. Sites come back as numbers, not host "
+        "names; the url you passed says which site a number is. Runs offline. exit is 0 when "
+        "every document stands alone, 1 when documents share an origin, 2 when the input cannot be "
         "scanned. It counts origins; it does not judge whether a report is true, and "
         "paraphrased copies are not detected."),
     "inputSchema": {

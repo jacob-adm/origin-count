@@ -21,7 +21,7 @@ class OriginsTest(unittest.TestCase):
                           result["exit"], result["errors"]), (6, 3, 1, []))
         self.assertEqual(result["origins"][0]["wire"], "AP")
         self.assertEqual(kinds(result["origins"][0]), ["same-wire", "shared-text"])
-        self.assertEqual(result["format"], "origin-scan/1")
+        self.assertEqual(result["format"], "origin-scan/2")
 
     def test_a_copy_without_any_label_is_joined_by_its_text(self):
         result = scan([html("wire.html"), html("copy-unlabelled.html")])
@@ -52,23 +52,34 @@ class OriginsTest(unittest.TestCase):
         result = scan([html("independent.html", url="https://www.gazette.example/a"),
                        html("unrelated.html", url="https://sport.gazette.example/b")])
         self.assertEqual(result["origins"][0]["evidence"],
-                         [{"type": "same-site", "documents": [0, 1], "site": "gazette.example"}])
+                         [{"type": "same-site", "documents": [0, 1], "site": 1}])
+        self.assertEqual([d["site"] for d in result["documents"]], [1, 1])
 
     def test_a_canonical_link_to_another_document_s_site_joins_them(self):
         result = scan([{"text": "Too short to compare.", "url": "https://wire.example/x"},
                        html("copy-labelled.html", url="https://herald.example/y")])
         self.assertEqual(result["origins"][0]["evidence"],
-                         [{"type": "canonical", "documents": [1, 0], "site": "wire.example"}])
-        self.assertEqual(result["documents"][1]["canonical_site"], "wire.example")
+                         [{"type": "canonical", "documents": [1, 0], "site": 1}])
+        self.assertEqual([(d["site"], d["canonical_site"]) for d in result["documents"]],
+                         [(1, None), (2, 1)])
 
     def test_without_a_url_the_canonical_address_is_the_page_s_site(self):
         result = scan([html("copy-labelled.html"),
                        {"html": data("unrelated.html").replace(
                            "</head>", '<link rel="canonical" href="https://wire.example/b"></head>')}])
         self.assertEqual([(d["site"], d["canonical_site"]) for d in result["documents"]],
-                         [("wire.example", None), ("wire.example", None)])
+                         [(1, None), (1, None)])
         self.assertEqual(result["origins"][0]["evidence"],
-                         [{"type": "same-site", "documents": [0, 1], "site": "wire.example"}])
+                         [{"type": "same-site", "documents": [0, 1], "site": 1}])
+
+    def test_sites_are_numbered_and_a_site_outside_the_scan_has_a_number_of_its_own(self):
+        result = scan([html("copy-labelled.html", url="https://herald.example/y"),
+                       html("independent.html", url="https://www.gazette.example/a"),
+                       html("unrelated.html", url="https://news.herald.example/b")])
+        self.assertEqual([(d["site"], d["canonical_site"]) for d in result["documents"]],
+                         [(1, 2), (3, None), (1, None)])
+        self.assertEqual(result["origins"][0]["evidence"],
+                         [{"type": "same-site", "documents": [0, 2], "site": 1}])
 
     def test_a_canonical_link_to_the_page_s_own_site_is_no_evidence(self):
         result = scan([html("copy-labelled.html", url="https://wire.example/y")])
@@ -91,9 +102,9 @@ class OriginsTest(unittest.TestCase):
         (document,) = scan([html("copy-labelled.html", id="herald-1",
                                  url="https://www.herald.example/news/1")])["documents"]
         self.assertEqual(document, {
-            "index": 0, "id": "herald-1", "site": "herald.example", "words": document["words"],
+            "index": 0, "id": "herald-1", "site": 1, "words": document["words"],
             "comparable": True, "truncated": False, "wire": "AP", "wire_evidence": "dateline",
-            "canonical_site": "wire.example", "hidden_characters": 0, "hidden_elements": 0})
+            "canonical_site": 2, "hidden_characters": 0, "hidden_elements": 0})
         self.assertGreater(document["words"], 100)
 
 

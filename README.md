@@ -12,7 +12,8 @@ fetch, so a scan runs offline on what it is given. The same scan is a command wi
 one JSON object with `--json`, and an MCP tool with `origin-count mcp`.
 
 Pages from the open web may have been written to mislead the agent that reads them. No wording
-from a page is in the result, so an instruction hidden in a page cannot reach the agent through
+from a page is in the result, and no host name either, since whoever runs a site chooses its
+name; sites are given as numbers. An instruction hidden in a page cannot reach the agent through
 this tool. Characters and elements that do not show are removed before anything is compared,
 and every input has a size limit. See [Limitations and security](https://github.com/jacob-adm/origin-count/blob/main/docs/limitations-and-security.md).
 
@@ -41,7 +42,7 @@ As text:
 
 Each line is `origin TAB documents TAB wire TAB evidence`. Documents are named by their
 position in the input, starting at 0, and a field with nothing to say is `-`. With `--json` the
-same scan is one `origin-scan/1` object; [Commands](https://github.com/jacob-adm/origin-count/blob/main/docs/commands.md) shows it in full.
+same scan is one `origin-scan/2` object; [Commands](https://github.com/jacob-adm/origin-count/blob/main/docs/commands.md) shows it in full.
 
 ## Requirements
 
@@ -136,7 +137,7 @@ As an MCP server, in the configuration of an agent that starts servers over stdi
 ## Documentation
 
 - [For coding agents](https://github.com/jacob-adm/origin-count/blob/main/docs/AGENTS.md): when an agent calls it, how it reads the result and what the result does not say.
-- [Commands](https://github.com/jacob-adm/origin-count/blob/main/docs/commands.md): arguments, options, both outputs, the `origin-scan/1` format, the
+- [Commands](https://github.com/jacob-adm/origin-count/blob/main/docs/commands.md): arguments, options, both outputs, the `origin-scan/2` format, the
   MCP tool, exit status and errors.
 - [Limitations and security](https://github.com/jacob-adm/origin-count/blob/main/docs/limitations-and-security.md): what a scan cannot see, how it treats
   hostile documents, and one measurement on live pages.
