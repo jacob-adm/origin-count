@@ -81,6 +81,18 @@ class ProtocolTest(unittest.TestCase):
         self.assertIn(codes[2], (-32700, -32601))
         self.assertEqual(last, {"jsonrpc": "2.0", "id": 2, "result": {}})
 
+    def test_an_id_that_json_cannot_write_is_an_invalid_request(self):
+        """Every reply is strict JSON, and an id that is allowed comes back unchanged."""
+        def refuse(token):
+            self.fail("%s in a reply" % token)
+        ids = ("NaN", "Infinity", "-Infinity", "1e999", "[NaN]", "true", '"a"', "1.5", "null", "2")
+        lines = "".join('{"jsonrpc":"2.0","id":%s,"method":"ping"}\n' % i for i in ids)
+        out = io.StringIO()
+        serve(io.BytesIO(lines.encode()), out)
+        answers = [json.loads(line, parse_constant=refuse) for line in out.getvalue().splitlines()]
+        self.assertEqual([(a["id"], a.get("error", {}).get("code")) for a in answers],
+                         [(None, -32600)] * 6 + [("a", None), (1.5, None), (None, None), (2, None)])
+
 
 class ToolTest(unittest.TestCase):
 

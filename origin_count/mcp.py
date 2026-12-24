@@ -68,12 +68,21 @@ def call(given):
             "structuredContent": result, "isError": result["exit"] == 2}
 
 
+def _valid_id(ident):
+    """Whether IDENT is an id JSON-RPC allows and JSON can write: text, a finite number or null."""
+    if isinstance(ident, (int, float)) and not isinstance(ident, bool):
+        return float("-inf") < ident < float("inf")
+    return ident is None or isinstance(ident, str)
+
+
 def handle(message):
     """The response to one JSON-RPC message, or None if it needs none."""
     if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
         return _error(None, -32600, "not a JSON-RPC 2.0 message")
     if "id" not in message:
         return None  # a notification
+    if not _valid_id(message["id"]):
+        return _error(None, -32600, "id: text, a finite number or null is required")
     ident, method, params = message["id"], message.get("method"), message.get("params") or {}
     if not isinstance(params, dict):
         return _error(ident, -32602, "params: an object is required")
