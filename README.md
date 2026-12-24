@@ -72,7 +72,7 @@ origin-count --version
 ```
 
 ```text
-origin-count 0.2.0
+origin-count 0.2.1
 ```
 
 Without installing, it also runs from a clone as `python3 -m origin_count`.
