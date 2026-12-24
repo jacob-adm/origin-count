@@ -102,18 +102,27 @@ def _error(ident, code, message):
     return {"jsonrpc": "2.0", "id": ident, "error": {"code": code, "message": message}}
 
 
+def answer(raw):
+    """The response to one input line (bytes) as JSON text, or None if it needs none."""
+    try:
+        message = json.loads(raw.decode("utf-8"))
+    except ValueError:
+        response = _error(None, -32700, "not JSON")
+    else:
+        response = handle(message)
+    return None if response is None else json.dumps(response)
+
+
 def serve(stdin, stdout):
-    """Answer messages from STDIN on STDOUT until STDIN ends."""
+    """Answer messages from STDIN, a binary stream, on STDOUT until STDIN ends."""
     for raw in stdin:
         if not raw.strip():
             continue
         try:
-            message = json.loads(raw)
-        except (ValueError, RecursionError):
-            response = _error(None, -32700, "not JSON")
-        else:
-            response = handle(message)
-        if response is not None:
-            stdout.write(json.dumps(response) + "\n")
+            text = answer(raw)
+        except RecursionError:  # reading the line, or quoting part of it in a response
+            text = json.dumps(_error(None, -32700, "nested too deeply"))
+        if text is not None:
+            stdout.write(text + "\n")
             stdout.flush()
     return 0

@@ -23,6 +23,8 @@ origin-count --version
 2.0, one message per line). Its arguments are `documents`, the same list as in a bundle, and
 optionally `overlap`. Its result is the same `origin-scan/2` object as `--json` prints, as
 `structuredContent` and as text, and `isError` is true when `exit` is 2.
+A line that is not JSON in UTF-8, or is nested too deeply to read, gets a parse error (`-32700`),
+and the server goes on to the next line.
 
 ```json
 {"mcpServers": {"origin-count": {"command": "origin-count", "args": ["mcp"]}}}

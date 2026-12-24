@@ -58,10 +58,28 @@ class ProtocolTest(unittest.TestCase):
         lines = [json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}), "", "{not json",
                  "[" * 100000, json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})]
         out = io.StringIO()
-        self.assertEqual(serve(io.StringIO("\n".join(lines) + "\n"), out), 0)
+        self.assertEqual(serve(io.BytesIO("\n".join(lines).encode() + b"\n"), out), 0)
         answers = [json.loads(line) for line in out.getvalue().splitlines()]
         self.assertEqual([a.get("id") for a in answers], [1, None, None, 2])
         self.assertEqual([a["error"]["code"] for a in answers[1:3]], [-32700, -32700])
+
+    def test_bad_lines_are_answered_and_the_next_request_still_is(self):
+        """Not UTF-8, nested too deeply, a method nested too deeply to quote, not an object."""
+        nested = b"[" * 100000 + b"]" * 100000
+        lines = [b'{"id": "\xff"}', b"[" * 100000,
+                 b'{"jsonrpc":"2.0","id":1,"method":' + nested + b"}", b"[1]",
+                 b'{"jsonrpc":"2.0","id":2,"method":"ping"}']
+        done = subprocess.run([sys.executable, "-m", "origin_count", "mcp"],
+                              input=b"\n".join(lines) + b"\n",
+                              env=dict(os.environ, PYTHONPATH=ROOT), stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, timeout=60)
+        self.assertEqual((done.returncode, done.stderr), (0, b""))
+        *bad, last = [json.loads(line) for line in done.stdout.splitlines()]
+        codes = [answer["error"]["code"] for answer in bad]
+        self.assertEqual(codes[:2] + codes[3:], [-32700, -32700, -32600])
+        # A Python that can read and quote the nested method says it does not know it.
+        self.assertIn(codes[2], (-32700, -32601))
+        self.assertEqual(last, {"jsonrpc": "2.0", "id": 2, "result": {}})
 
 
 class ToolTest(unittest.TestCase):

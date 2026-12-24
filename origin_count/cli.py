@@ -102,7 +102,7 @@ def main(argv=None, out=None, err=None, stdin=None):
     out, err, stdin = out or sys.stdout, err or sys.stderr, stdin or sys.stdin
     if argv == ["mcp"]:
         from . import mcp
-        return mcp.serve(stdin, out)
+        return mcp.serve(stdin.buffer, out)
     p = parser()
     args = p.parse_args(argv)
     if (args.bundle is None) == (not args.files):

@@ -174,7 +174,7 @@ class PageStringTest(unittest.TestCase):
         asked = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
             "name": "count_origins", "arguments": {"documents": self.documents()}}})
         out = io.StringIO()
-        mcp.serve(io.StringIO(asked + "\n"), out)
+        mcp.serve(io.BytesIO(asked.encode() + b"\n"), out)
         self.assertNoPageString(out.getvalue())
         answer = json.loads(out.getvalue())["result"]
         self.assertFixed(answer["structuredContent"])
